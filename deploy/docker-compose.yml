@@ -1,0 +1,56 @@
+# Run from the repository root:  docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
+name: dwengo-rag
+
+services:
+  llm:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.llama
+      args:
+        LLAMA_CPP_REF: ${LLAMA_CPP_REF:-74e7f44650e264c311e777cd894e24f9847dc050}
+    restart: unless-stopped
+    environment:
+      LLM_QUANT: ${LLM_QUANT:-IQ3_XXS}
+      LLM_NGRAM: ${LLM_NGRAM:-BF16}
+      LLM_CTX: ${LLM_CTX:-65536}
+      LLM_PARALLEL: ${LLM_PARALLEL:-4}
+      LLM_MTP: ${LLM_MTP:-0}
+    volumes:
+      - ${MODEL_DIR:-../models}:/models
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${GPU_ID:-0}"]
+              capabilities: [gpu]
+
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.api
+    restart: unless-stopped
+    depends_on:
+      - llm
+    environment:
+      RAG_LLM_BASE_URL: http://llm:8080/v1
+      RAG_LLM_MODEL: qwen4
+      RAG_ADMIN_API_KEY: ${RAG_ADMIN_API_KEY:?set RAG_ADMIN_API_KEY in deploy/.env}
+      RAG_DEVICE: ${RAG_DEVICE:-auto}
+      RAG_ANSWER_REASONING_EFFORT: ${RAG_ANSWER_REASONING_EFFORT:-low}
+      RAG_RATE_LIMIT_PER_MINUTE: ${RAG_RATE_LIMIT_PER_MINUTE:-60}
+    volumes:
+      - ${DATA_DIR:-../data}:/data
+      - hf-cache:/cache/huggingface
+    ports:
+      - "127.0.0.1:${API_PORT:-8064}:8064"   # nginx proxies to this; not exposed publicly
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${GPU_ID:-0}"]
+              capabilities: [gpu]
+
+volumes:
+  hf-cache:

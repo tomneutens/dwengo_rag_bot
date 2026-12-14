@@ -1,0 +1,221 @@
+<!-- Dwengo chat widget. Paste into a page, or open this file directly while developing.
+     data-api: base URL of the RAG API (the path nginx proxies to the rag-api service). -->
+<div id="dwengo-chat" data-api="/bot">
+  <div class="dc-header">
+    <span>Dwengo-assistent</span>
+    <div class="dc-role" role="group" aria-label="Ik ben">
+      <button type="button" data-role="student" class="dc-active">Leerling</button>
+      <button type="button" data-role="teacher">Leerkracht</button>
+    </div>
+  </div>
+  <div class="dc-messages" aria-live="polite"></div>
+  <form class="dc-input">
+    <textarea rows="1" maxlength="2000" placeholder="Stel je vraag…" aria-label="Je vraag"></textarea>
+    <button type="submit">Verstuur</button>
+  </form>
+</div>
+
+<style>
+#dwengo-chat { position: fixed; bottom: 20px; right: 20px; width: 380px; max-width: calc(100vw - 24px);
+  height: 560px; max-height: calc(100vh - 40px); display: flex; flex-direction: column; background: #fff;
+  border: 1px solid #cfd6dc; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.18); overflow: hidden;
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; color: #1d2327; z-index: 9999; }
+#dwengo-chat .dc-header { display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 12px; background: #0f5faa; color: #fff; font-weight: 600; }
+#dwengo-chat .dc-role { display: flex; border: 1px solid rgba(255,255,255,.6); border-radius: 6px; overflow: hidden; }
+#dwengo-chat .dc-role button { border: 0; background: transparent; color: #fff; padding: 3px 9px; font: inherit;
+  font-weight: 500; font-size: 12px; cursor: pointer; }
+#dwengo-chat .dc-role button.dc-active { background: #fff; color: #0f5faa; }
+#dwengo-chat .dc-messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+#dwengo-chat .dc-msg { max-width: 92%; padding: 8px 11px; border-radius: 10px; overflow-wrap: anywhere; }
+#dwengo-chat .dc-user { align-self: flex-end; background: #0f5faa; color: #fff; white-space: pre-wrap; }
+#dwengo-chat .dc-bot { align-self: flex-start; background: #f1f4f6; }
+#dwengo-chat .dc-bot > :first-child { margin-top: 0; }
+#dwengo-chat .dc-bot > :last-child { margin-bottom: 0; }
+#dwengo-chat .dc-bot p, #dwengo-chat .dc-bot ul, #dwengo-chat .dc-bot ol { margin: .5em 0; }
+#dwengo-chat .dc-bot ul, #dwengo-chat .dc-bot ol { padding-left: 1.3em; }
+#dwengo-chat .dc-bot h1, #dwengo-chat .dc-bot h2, #dwengo-chat .dc-bot h3 { font-size: 1em; margin: .7em 0 .3em; }
+#dwengo-chat .dc-bot pre { background: #1e2530; color: #e8edf2; padding: 9px 10px; border-radius: 6px;
+  overflow-x: auto; font-size: 12.5px; line-height: 1.4; }
+#dwengo-chat .dc-bot code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em;
+  background: #e2e7eb; padding: 1px 4px; border-radius: 3px; }
+#dwengo-chat .dc-bot pre code { background: none; padding: 0; font-size: inherit; }
+#dwengo-chat .dc-bot a.dc-cite { font-size: .8em; vertical-align: super; text-decoration: none; color: #0f5faa; font-weight: 600; }
+#dwengo-chat .dc-error { background: #fdecec; color: #8a1f1f; }
+#dwengo-chat .dc-sources { margin-top: 8px; padding-top: 7px; border-top: 1px solid #d8dee3; font-size: 12.5px; }
+#dwengo-chat .dc-sources a { display: block; color: #0f5faa; text-decoration: none; margin: 2px 0; }
+#dwengo-chat .dc-sources a:hover { text-decoration: underline; }
+#dwengo-chat .dc-sources small { color: #5b6770; }
+#dwengo-chat .dc-feedback { margin-top: 6px; display: flex; gap: 4px; }
+#dwengo-chat .dc-feedback button { border: 1px solid #cfd6dc; background: #fff; border-radius: 5px; cursor: pointer;
+  padding: 1px 7px; font-size: 13px; }
+#dwengo-chat .dc-feedback button[disabled] { opacity: .45; cursor: default; }
+#dwengo-chat .dc-feedback button.dc-chosen { opacity: 1; border-color: #0f5faa; background: #e7f0f9; }
+#dwengo-chat .dc-input { display: flex; gap: 6px; padding: 8px; border-top: 1px solid #dde3e8; }
+#dwengo-chat .dc-input textarea { flex: 1; resize: none; border: 1px solid #cfd6dc; border-radius: 6px;
+  padding: 8px; font: inherit; max-height: 110px; }
+#dwengo-chat .dc-input button { border: 0; border-radius: 6px; background: #0f5faa; color: #fff; padding: 0 14px;
+  font: inherit; font-weight: 600; cursor: pointer; }
+#dwengo-chat .dc-input button[disabled] { background: #9fb6cb; cursor: default; }
+</style>
+
+<!-- Pinned versions with integrity hashes. Self-host these two files if the site forbids CDNs. -->
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"
+        integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"
+        integrity="sha384-+VfUPEb0PdtChMwmBcBmykRMDd+v6D/oFmB3rZM/puCMDYcIvF968OimRh4KQY9a" crossorigin="anonymous"></script>
+<script>
+(function () {
+  const root = document.getElementById("dwengo-chat");
+  const api = (root.dataset.api || "").replace(/\/$/, "");
+  const list = root.querySelector(".dc-messages");
+  const form = root.querySelector(".dc-input");
+  const input = form.querySelector("textarea");
+  const send = form.querySelector("button");
+  const history = [];          // [{role, content}] sent with every request
+  let role = "student";
+  let busy = false;
+
+  root.querySelectorAll(".dc-role button").forEach((button) => {
+    button.addEventListener("click", () => {
+      role = button.dataset.role;
+      root.querySelectorAll(".dc-role button").forEach((b) => b.classList.toggle("dc-active", b === button));
+    });
+  });
+
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
+  });
+  input.addEventListener("input", () => { input.style.height = "auto"; input.style.height = input.scrollHeight + "px"; });
+  form.addEventListener("submit", (e) => { e.preventDefault(); ask(); });
+
+  function bubble(cls, text) {
+    const el = document.createElement("div");
+    el.className = "dc-msg " + cls;
+    if (text) el.textContent = text;
+    list.appendChild(el);
+    list.scrollTop = list.scrollHeight;
+    return el;
+  }
+
+  // Markdown -> sanitised HTML; then turn [n] into links to the matching source.
+  function render(el, markdown, sources) {
+    el.innerHTML = DOMPurify.sanitize(marked.parse(markdown, { breaks: true }), {
+      FORBID_TAGS: ["style", "form", "input", "img", "iframe"], FORBID_ATTR: ["style"],
+    });
+    el.querySelectorAll("a").forEach((a) => { a.target = "_blank"; a.rel = "noopener noreferrer"; });
+    const byNumber = new Map(sources.map((s) => [String(s.n), s]));
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => n.parentElement.closest("pre, code, a") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const node of nodes) {
+      const parts = node.nodeValue.split(/\[(\d{1,2})\]/);
+      if (parts.length === 1) continue;
+      const frag = document.createDocumentFragment();
+      parts.forEach((part, i) => {
+        const source = i % 2 ? byNumber.get(part) : null;
+        if (i % 2 === 0) { frag.append(part); return; }
+        if (!source || !source.url) { frag.append("[" + part + "]"); return; }
+        const a = document.createElement("a");
+        a.className = "dc-cite"; a.href = source.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+        a.title = source.title; a.textContent = "[" + part + "]";
+        frag.append(a);
+      });
+      node.replaceWith(frag);
+    }
+  }
+
+  function showSources(el, sources, cited) {
+    const used = sources.filter((s) => cited.includes(s.n) && s.url);
+    if (!used.length) return;
+    const box = document.createElement("div");
+    box.className = "dc-sources";
+    for (const s of used) {
+      const a = document.createElement("a");
+      a.href = s.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+      a.textContent = "[" + s.n + "] " + s.title;
+      if (s.path_title && s.path_title !== s.title) {
+        const small = document.createElement("small");
+        small.textContent = " · " + s.path_title;
+        a.appendChild(small);
+      }
+      box.appendChild(a);
+    }
+    el.appendChild(box);
+  }
+
+  function showFeedback(el, interactionId) {
+    const box = document.createElement("div");
+    box.className = "dc-feedback";
+    for (const [label, rating, title] of [["👍", 1, "Goed antwoord"], ["👎", -1, "Geen goed antwoord"]]) {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = label; b.title = title; b.setAttribute("aria-label", title);
+      b.addEventListener("click", () => {
+        box.querySelectorAll("button").forEach((x) => { x.disabled = true; });
+        b.classList.add("dc-chosen");
+        fetch(api + "/v1/feedback", { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ interaction_id: interactionId, rating }) }).catch(() => {});
+      });
+      box.appendChild(b);
+    }
+    el.appendChild(box);
+  }
+
+  async function ask() {
+    const question = input.value.trim();
+    if (!question || busy) return;
+    busy = true; send.disabled = true;
+    input.value = ""; input.style.height = "auto";
+    bubble("dc-user", question);
+    history.push({ role: "user", content: question });
+    const el = bubble("dc-bot", "…");
+
+    let answer = "", sources = [], pending = false, failed = null;
+    const paint = () => { pending = false; render(el, answer, sources); list.scrollTop = list.scrollHeight; };
+
+    try {
+      const response = await fetch(api + "/v1/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "text/event-stream" },
+        body: JSON.stringify({ messages: history.slice(-12), role, stream: true }),
+      });
+      if (response.status === 429) throw new Error("Je stelt te veel vragen na elkaar. Wacht even en probeer opnieuw.");
+      if (!response.ok || !response.body) throw new Error("De assistent is nu niet bereikbaar. Probeer het later opnieuw.");
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "", done = null;
+      for (;;) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        buffer += decoder.decode(chunk.value, { stream: true });
+        let end;
+        while ((end = buffer.indexOf("\n\n")) >= 0) {
+          const frame = buffer.slice(0, end); buffer = buffer.slice(end + 2);
+          const data = frame.split("\n").find((line) => line.startsWith("data: "));
+          if (!data) continue;
+          const event = JSON.parse(data.slice(6));
+          if (event.type === "sources") sources = event.sources;
+          else if (event.type === "delta") { answer += event.text; if (!pending) { pending = true; requestAnimationFrame(paint); } }
+          else if (event.type === "done") done = event;
+          else if (event.type === "error") failed = event.message;
+        }
+      }
+      if (failed) throw new Error(failed);
+      if (!done) throw new Error("De verbinding werd onderbroken. Probeer het opnieuw.");
+      render(el, answer, sources);
+      showSources(el, sources, done.cited);
+      showFeedback(el, done.interaction_id);
+      history.push({ role: "assistant", content: answer });
+    } catch (err) {
+      history.pop();                       // the question got no answer; do not resend it as history
+      el.className = "dc-msg dc-error";
+      el.textContent = err instanceof TypeError ? "De assistent is nu niet bereikbaar. Probeer het later opnieuw." : err.message;
+    } finally {
+      busy = false; send.disabled = false; list.scrollTop = list.scrollHeight; input.focus();
+    }
+  }
+})();
+</script>

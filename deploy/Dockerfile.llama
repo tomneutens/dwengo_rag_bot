@@ -1,0 +1,25 @@
+# llama.cpp server with CUDA, built from a pinned commit.
+# Qwen4 support arrived with ggml-org/llama.cpp PR #33626 (merge commit below, 3 Dec 2026);
+# set LLAMA_CPP_REF to a newer commit or tag to pick up later fixes.
+ARG CUDA_VERSION=12.4.1
+FROM nvidia/cuda:${CUDA_VERSION}-devel-ubuntu22.04 AS build
+ARG LLAMA_CPP_REF=74e7f44650e264c311e777cd894e24f9847dc050
+RUN apt-get update && apt-get install -y --no-install-recommends git cmake build-essential ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /src
+RUN git init -q . && git remote add origin https://github.com/ggml-org/llama.cpp \
+    && git fetch -q --depth 1 origin "${LLAMA_CPP_REF}" && git checkout -q FETCH_HEAD
+RUN cmake -B build -DGGML_CUDA=ON -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF \
+          -DBUILD_SHARED_LIBS=OFF -DCMAKE_BUILD_TYPE=Release \
+    && cmake --build build --target llama-server -j "$(nproc)"
+
+FROM nvidia/cuda:${CUDA_VERSION}-runtime-ubuntu22.04
+RUN apt-get update && apt-get install -y --no-install-recommends curl libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=build /src/build/bin/llama-server /usr/local/bin/llama-server
+COPY deploy/llama-entrypoint.sh /usr/local/bin/llama-entrypoint.sh
+RUN chmod +x /usr/local/bin/llama-entrypoint.sh
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=600s --retries=3 \
+    CMD curl -fsS http://localhost:8080/health || exit 1
+ENTRYPOINT ["/usr/local/bin/llama-entrypoint.sh"]

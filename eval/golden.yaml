@@ -1,0 +1,180 @@
+# Seed evaluation set. Written by hand from the learning-path catalogue on 2026-12-14;
+# to be reviewed and extended with real user questions (see logs/interactions.jsonl).
+#
+# expect: hruids. A retrieved document counts as a hit when its own hruid, or the hruid of a
+#         learning path it belongs to, is listed. Notebooks match on their PythonNotebooks.json key.
+# expect: [] marks an out-of-scope question: the bot must say it has no material, and
+#         retrieval should not be confident.
+
+# ---- teachers looking for material (nl)
+- id: t-nl-gradient
+  role: teacher
+  language: nl
+  question: Ik wil in de derde graad uitleggen hoe een neuraal netwerk zijn fouten verkleint tijdens het trainen. Hebben jullie daar iets over?
+  expect: [anm13, kiks4_dl_gevorderd]
+- id: t-nl-kortste-pad
+  role: teacher
+  language: nl
+  question: Welk materiaal kan ik gebruiken om leerlingen te leren hoe een routeplanner de snelste weg vindt?
+  expect: [anm2]
+- id: t-nl-ct-evalueren
+  role: teacher
+  language: nl
+  question: Hoe kan ik computationeel denken bij mijn leerlingen beoordelen?
+  expect: [ct4_evaluatiekader]
+- id: t-nl-ct-eindtermen
+  role: teacher
+  language: nl
+  question: Hoe past computationeel denken binnen de Vlaamse eindtermen?
+  expect: [ct8_eindtermen, ct8_eindtermen_basisonderwijs]
+- id: t-nl-ct-lager
+  role: teacher
+  language: nl
+  question: Ik geef les in het lager onderwijs. Zijn er voorbeeldlessen rond computationeel denken?
+  expect: [ct6_cases_basisonderwijs, ct10_bebras_basisonderwijs, ct2_concreet_basisonderwijs, ct10_ct_in_wiskunde_basisonderwijs, ct11_ct_in_stem_basisonderwijs]
+- id: t-nl-sociale-robot-evaluatie
+  role: teacher
+  language: nl
+  question: Hoe evalueer ik mijn leerlingen tijdens het project met de sociale robot?
+  expect: [sr6_evaluatie_2]
+- id: t-nl-sociale-robot-start
+  role: teacher
+  language: nl
+  question: Ik wil met mijn klas starten met het sociale-robotproject. Waar begin ik als leerkracht?
+  expect: [sr0_lkr, sr0_lln]
+- id: t-nl-kiks-ethiek
+  role: teacher
+  language: nl
+  question: Is er lesmateriaal over de ethische kant van artificiële intelligentie?
+  expect: [kiks7_ethiek, art1, aiz3_unplugged]
+- id: t-nl-zorg
+  role: teacher
+  language: nl
+  question: Ik zoek iets over AI in de zorgsector voor mijn leerlingen.
+  expect: [aiz1_zorg, aiz3_unplugged, aiz5_triage, aiz2_grafen]
+- id: t-nl-chatbot-zonder-computer
+  role: teacher
+  language: nl
+  question: Kan ik leerlingen zonder computer laten ontdekken hoe een chatbot werkt?
+  expect: [cb5_chatbotunplugged]
+- id: t-nl-wegostem
+  role: teacher
+  language: nl
+  question: Wat is WeGoSTEM en wat doen de leerlingen daarin?
+  expect: [wegostem]
+- id: t-nl-weerstation
+  role: teacher
+  language: nl
+  question: Welke projecten hebben jullie waarbij leerlingen zelf metingen doen op school, bijvoorbeeld van het weer of de lucht?
+  expect: [pc_leerlijn_weerstation, pc_leerlijn_luchtkwaliteit]
+- id: t-nl-huidmondjes
+  role: teacher
+  language: nl
+  question: Wat is het KIKS-project en hoe begin ik eraan met leerlingen biologie?
+  expect: [kiks1_microscopie, kiks2_practicum, kiks3_dl_basis, kiks8_eindtermen]
+- id: t-nl-versterkend-leren
+  role: teacher
+  language: nl
+  question: Hebben jullie iets over reinforcement learning?
+  expect: [org-dwengo-waisda-rl-intro, org-dwengo-waisda-rl-training-an-agent, org-dwengo-waisda-rl-crawling-robot]
+- id: t-nl-lam-gods
+  role: teacher
+  language: nl
+  question: Is er een leerpad dat kunst en technologie combineert?
+  expect: [art3, art2, art1]
+
+# ---- students asking for help (nl)
+- id: s-nl-functie
+  role: student
+  language: nl
+  question: Wat is een functie en waarom zou ik er zelf een schrijven op mijn Dwenguino?
+  expect: [pc_leerlijn_basis_programmeren]
+- id: s-nl-led
+  role: student
+  language: nl
+  question: Hoe laat ik een lampje aan en uit gaan met de Dwenguino?
+  expect: [pc_leerlijn_fiches_dwenguino, pc_leerlijn_basis_programmeren, pc_leerlijn_invoer_verwerking_uitvoer, pc_starttodwenguino, pc_leerlijn_grafisch_naar_tekstueel]
+- id: s-nl-interrupt
+  role: student
+  language: nl
+  question: wat is een interrupt?
+  expect: [pc_leerlijn_g4, pc_leerlijn_g5, pc_microcontroller]
+- id: s-nl-lijnvolger
+  role: student
+  language: nl
+  question: Mijn robot moet een zwarte lijn volgen. Hoe pak ik dat aan?
+  expect: [pc_leerlijn_project_lijnvolger]
+- id: s-nl-serieel
+  role: student
+  language: nl
+  question: Hoe kan ik sensorwaarden van mijn microcontroller op mijn computer bekijken?
+  expect: [pc_leerlijn_seriele_monitor, pc_leerlijn_project_bluetooth]
+- id: s-nl-levenshtein
+  role: student
+  language: nl
+  question: Hoe bereken je hoeveel twee woorden van elkaar verschillen?
+  expect: [anm4]
+- id: s-nl-beslissingsboom
+  role: student
+  language: nl
+  question: Hoe werkt een beslissingsboom?
+  expect: [aiz1_zorg, aiz5_triage]
+- id: s-nl-notebook
+  role: student
+  language: nl
+  question: Hoe voer ik een cel uit in een notebook?
+  expect: [pn_werking, "0100"]
+- id: s-nl-riemann
+  role: student
+  language: nl
+  question: Hoe kan ik met Python de oppervlakte onder een kromme benaderen?
+  expect: [anm14]
+- id: s-nl-toestandsautomaat
+  role: student
+  language: nl
+  question: Wat is een toestandsautomaat en wanneer gebruik je die?
+  expect: [pc_leerlijn_toestandsautomaten2]
+- id: s-nl-ip
+  role: student
+  language: nl
+  question: waarvoor dient een ip-adres
+  expect: [stem_ipadres]
+- id: s-nl-pythagoras
+  role: student
+  language: nl
+  question: Hoe schrijf ik een Python-functie die de schuine zijde van een rechthoekige driehoek berekent?
+  expect: [maths_pythagoras, pn_functies]
+
+# ---- English
+- id: t-en-stomata
+  role: teacher
+  language: en
+  question: Do you have material that links plant stomata to climate research?
+  expect: [kiks1_microscopie, kiks2_practicum, kiks3_dl_basis, pn_klimaatverandering]
+- id: s-en-decision-tree
+  role: student
+  language: en
+  question: How does a decision tree work?
+  expect: [aiz1_zorg, aiz5_triage]
+- id: t-en-social-robot
+  role: teacher
+  language: en
+  question: How can I run the social robot project in my classroom?
+  expect: [sr0_lkr, sr0_lln, sr1, sr2, sr3]
+
+# ---- out of scope: must be declined, not invented
+- id: x-nl-recept
+  role: student
+  language: nl
+  question: Geef me een recept voor spaghetti bolognese.
+  expect: []
+- id: x-nl-voetbal
+  role: student
+  language: nl
+  question: Wie won de Champions League in 2019?
+  expect: []
+- id: x-nl-raspberry
+  role: teacher
+  language: nl
+  question: Heeft Dwengo een leerpad over het programmeren van kwantumcomputers?
+  expect: []

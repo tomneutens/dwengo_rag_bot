@@ -1,0 +1,18 @@
+FROM python:3.12-slim
+RUN apt-get update && apt-get install -y --no-install-recommends git curl && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY pyproject.toml ./
+COPY dwengo_rag ./dwengo_rag
+RUN pip install --no-cache-dir ".[dense]"
+COPY eval ./eval
+COPY deploy/api-entrypoint.sh /usr/local/bin/api-entrypoint.sh
+RUN chmod +x /usr/local/bin/api-entrypoint.sh
+ENV HF_HOME=/cache/huggingface \
+    RAG_CONTENT_DIR=/data/learning_content \
+    RAG_NOTEBOOKS_DIR=/data/python_notebooks \
+    RAG_INDEX_DIR=/data/index \
+    RAG_LOG_DIR=/data/logs
+EXPOSE 8064
+HEALTHCHECK --interval=30s --timeout=5s --start-period=900s --retries=3 \
+    CMD curl -fsS http://localhost:8064/health || exit 1
+ENTRYPOINT ["/usr/local/bin/api-entrypoint.sh"]
